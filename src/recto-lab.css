@@ -79,7 +79,7 @@
 }
 :is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-holographic .recto-lab-art::after{
   content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at var(--holo-x,50%) var(--holo-y,45%),#fff9e355,transparent 48%),linear-gradient(var(--holo-angle,125deg),transparent 13%,#8de6ff19 29%,#dbabf881 43%,#fff4cf88 50%,#91efe779 57%,transparent 81%);
+  background:radial-gradient(ellipse at var(--holo-x,50%) var(--holo-y,50%),#fffcef42,transparent 40%);
   mix-blend-mode:screen;
 }
 /* Cartouche Astra — la rareté reste indépendante du métal de finition. */
@@ -157,11 +157,11 @@
 :is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-chromatic .recto-lab-art::before{content:"";position:absolute;inset:-70%;background:conic-gradient(#f9e8bc,#7cf4f1,#9182f3,#f5b4e3,#81d2f2,#ffe5a8,#aa8ff7,#92ffee,#f9e8bc);animation:chromatic-rim-orbit 5.5s linear infinite;pointer-events:none}
 :is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-chromatic .recto-lab-illustration{position:relative;z-index:1;background:#0d1027}
 :is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-chromatic .recto-lab-art::after{content:none}
-:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-holographic{transform:rotateX(var(--holo-rx,0deg)) rotateY(var(--holo-ry,0deg));transition:transform 100ms ease-out;touch-action:pan-y}
+:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-holographic{transform:perspective(950px) rotateX(var(--holo-rx,0deg)) rotateY(var(--holo-ry,0deg));transition:transform 100ms ease-out;touch-action:pan-y}
 :is(#page-collection,#page-boosters) .recto-lab-card .holo-sensor{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);z-index:5;padding:4px 8px;white-space:nowrap;font-size:10px;background:#172c40e8;color:#defdfb;border:1px solid #a4f6e6;border-radius:4px}
 #page-boosters .pull-front .recto-lab-card{width:100%;height:100%;max-width:none;flex:none}
 :is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-title-plaque{padding-inline:3cqw}
-@media(prefers-reduced-motion:reduce){:is(#page-collection,#page-boosters) .recto-lab-card::before,:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-art::before,:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-art::after{animation:none!important}.recto-lab-card.recto-lab-holographic{transform:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){:is(#page-collection,#page-boosters) .recto-lab-card::before,:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-art::before,:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-art::after{animation:none!important}:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-holographic{transform:none!important;transition:none!important}}
 
 /* Calligraphic finish: mineral ink and paper texture, not a tinted illustration. */
 :is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-calligraphic .recto-lab-art{background:#e2dfd8;border-color:#d6c9b0;isolation:isolate}
@@ -177,4 +177,15 @@
 
 #page-collection .recto-full-art-link[hidden]{display:none!important}
 
-:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-chromatic .holo-sensor{top:3%;bottom:auto;left:auto;right:4%;transform:none}
+:is(#page-collection,#page-boosters) .recto-lab-card:is(.recto-lab-chromatic,.recto-lab-holographic) .holo-sensor{top:3%;bottom:auto;left:auto;right:4%;transform:none}
+
+@media(prefers-reduced-motion:no-preference){
+  :is(#page-collection,#page-boosters) .recto-lab-holographic .recto-lab-illustration{
+    transform:scale(1.045) translate(calc((50% - var(--holo-x,50%))*.038),calc((50% - var(--holo-y,50%))*.038));
+    transition:transform .12s ease-out;
+  }
+}
+:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-holographic::after{
+  background:linear-gradient(115deg,#89faff,#fcf,#fff,#84efff,#cf88ff,#fff9a6,#fbaaff,#88eeff);
+  background-size:240% 150%;background-position:var(--holo-x,50%) var(--holo-y,50%);
+}
