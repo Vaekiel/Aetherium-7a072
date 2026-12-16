@@ -133,17 +133,34 @@ function decorateArt(front,art,card,finish){
     .prism{background:repeating-linear-gradient(117deg,#f65cbd,#a8afff 7%,#41ffe6 13%,#fffca4 19%,#f65cbd 26%);
       background-size:230% 160%;background-position:var(--fx,var(--holo-x,50%)) 50%;
       mask:repeating-conic-gradient(from 13deg at 54% 57%,black,transparent 10deg,black 17deg)}
-    .seal{position:absolute;bottom:5%;right:6%;color:#ffe991;font:italic 6cqw Georgia,serif;
-      border-bottom:1px solid currentColor;text-shadow:0 1px 3px black,0 0 6px black}
+
     @media(prefers-reduced-motion:no-preference){
       svg{translate:var(--dx,0%) var(--dy,0%);transition:translate .13s ease-out}
     }`;
   shadow.append(styles);
   const image=art.querySelector('img');
   if(finish==='calligraphic'){
-    if(astra)shadow.innerHTML+=encre();
-    else shadow.append(element('span','seal','✧ '+card.name.split(/[, ]/)[0]+' ✧'));
-    return art.append(layer);
+    const id='aeInk'+(++impression);
+    // Keep the filter in the same document tree as the source image.
+    const defs=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    defs.setAttribute('aria-hidden','true');
+    defs.style.cssText='position:absolute;width:0;height:0;pointer-events:none';
+    defs.innerHTML=`<defs><filter id="${id}" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+      <feColorMatrix type="saturate" values="0"/>
+      <feConvolveMatrix order="3" kernelMatrix="0 -0.35 0 -0.35 2.4 -0.35 0 -0.35 0" preserveAlpha="true"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues=".025 .085 .17 .39 .68 .86 .97 1 1"/>
+        <feFuncG type="table" tableValues=".035 .085 .17 .25 .38 .59 .78 .89 .98"/>
+        <feFuncB type="table" tableValues=".11 .19 .29 .29 .25 .34 .53 .69 .86"/>
+      </feComponentTransfer>
+    </filter></defs>`.replace(/>\s+</g,'><');
+    art.append(defs);
+    image.style.setProperty('filter','url(#'+id+')','important');
+    shadow.innerHTML+=encre(astra);
+    const seal=shadow.querySelector('text');
+    seal.textContent=card.name.replace(/^(?:L[’']|La |Le |Les )/i,'').slice(0,1).toUpperCase();
+    art.append(layer);
+    return;
   }
   if(finish==='aetheric'){
     image.style.setProperty('filter','hue-rotate(-38deg) contrast(1.15) brightness(.88)','important');
@@ -235,8 +252,8 @@ function cristal() {
 }
 // Hand-lettered for the Origines illustration. Separate IDs for duplicate cards.
 let impression = 0;
-function encre() {
-  const id = 'astraInk' + (++impression);
+function encre(astra) {
+  const id = 'astraInk' + impression;
   const alphabet = [
     'M-3 -4L3 0L-3 4ZM0 -6V6',
     'M-3 3L0 -5L3 3L0 1ZM0 1V6',
@@ -262,12 +279,34 @@ function encre() {
       </radialGradient>
     </defs>
     <g stroke="currentColor" color="#ffdf91" stroke-width=".92" style="filter:drop-shadow(0 1px 1px #23072a)">${margin}</g>
-    <g transform="translate(170 375) rotate(-11 100 48)">
+    <style>
+      @media(prefers-reduced-motion:no-preference){
+        .pen{stroke-dasharray:1;animation:inscribe 1.65s ease-out both}
+        .gilt{animation:illuminate .55s 1.25s both}
+        @keyframes inscribe{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+        @keyframes illuminate{from{opacity:0}to{opacity:1}}
+      }
+    </style>
+    <defs>
+      <radialGradient id="wax" cx=".35" cy=".2" r=".8">
+        <stop stop-color="#f26338"/><stop offset=".44" stop-color="#b21d21"/><stop offset=".86" stop-color="#640820"/><stop offset="1" stop-color="#bc3b2a"/>
+      </radialGradient>
+    </defs>
+    <g transform="translate(62 401) rotate(-12)" style="filter:drop-shadow(1px 3px 2px #170e1b99)">
+      <path d="M-19 8L-26 56L-11 45L-2 57L7 9M6 17L11 55L20 42L34 47L22 7" fill="#821225" stroke="#e9a546"/>
+      <path d="M-34 -6Q-37 -25 -21 -28Q-12 -39 1 -34Q14 -39 24 -28Q39 -22 34 -5Q41 9 31 19Q28 33 12 33Q2 41 -12 34Q-28 35 -32 18Q-42 9 -34 -6Z" fill="url(#wax)" stroke="#640820"/>
+      <circle r="29" stroke="#ff9763" stroke-width="2"/><circle r="26" stroke="#610421" stroke-width="3"/>
+      <circle r="23" stroke="#ffd789" stroke-dasharray="1 4"/>
+      <text y="12" text-anchor="middle" fill="#ffe2a3" style="font:italic bold 36px Georgia,serif"></text>
+    </g>
+    <g transform="translate(157 353) rotate(-11 100 48)">
       <ellipse cx="104" cy="50" rx="136" ry="56" fill="url(#${id}wash)"/>
       <g stroke="url(#${id})" stroke-width="1.45" style="filter:drop-shadow(0 1px 1px #210624) drop-shadow(0 0 2px #351032)">
-        <path d="M17 56C-11 60 5 87 32 59C51 39 69 -1 79 4C86 8 50 63 63 66Q68 68 84 47C106 20 86 37 89 47C93 58 86 65 78 62C70 59 83 54 88 58Q100 63 121 18Q94 77 115 59Q122 53 128 43C134 32 123 35 128 41Q132 45 140 39Q122 72 149 49C162 32 172 37 167 44C147 77 139 59 155 45Q163 37 172 39C146 78 189 54 196 40C202 25 176 35 194 51"/>
-        <path fill="url(#${id})" stroke-width=".5" d="M79 4C78 14 39 73 66 66C52 65 86 11 79 4ZM89 42C84 49 95 56 81 63C98 61 88 47 89 42ZM124 15C119 20 90 74 111 62Q101 65 124 15ZM142 38Q119 68 140 56Q130 59 142 38ZM162 39Q138 53 149 62Q144 54 162 39ZM174 37Q153 61 170 58Q161 57 174 37Z"/>
-        <path d="M22 44C-9 40 30 25 68 41Q82 47 88 34M78 14C54 -7 33 33 55 27M89 34C122 28 148 34 162 19M31 87C80 52 184 96 205 54C190 83 93 55 85 81C80 100 133 74 146 66" stroke-width="1.1"/>
+        ${astra?`<path class="pen" pathLength="1" d="M17 56C-11 60 5 87 32 59C51 39 69 -1 79 4C86 8 50 63 63 66Q68 68 84 47C106 20 86 37 89 47C93 58 86 65 78 62C70 59 83 54 88 58Q100 63 121 18Q94 77 115 59Q122 53 128 43C134 32 123 35 128 41Q132 45 140 39Q122 72 149 49C162 32 172 37 167 44C147 77 139 59 155 45Q163 37 172 39C146 78 189 54 196 40C202 25 176 35 194 51"/>
+        <path class="gilt" fill="url(#${id})" stroke-width=".5" d="M79 4C78 14 39 73 66 66C52 65 86 11 79 4ZM89 42C84 49 95 56 81 63C98 61 88 47 89 42ZM124 15C119 20 90 74 111 62Q101 65 124 15ZM142 38Q119 68 140 56Q130 59 142 38ZM162 39Q138 53 149 62Q144 54 162 39ZM174 37Q153 61 170 58Q161 57 174 37Z"/>
+        `:`<path class="pen" pathLength="1" stroke-width="2.2" d="M4 57C0 77 19 75 39 44S86 -6 76 9L46 66C36 86 77 51 84 39C95 21 65 34 71 52Q81 70 111 19Q79 80 114 47C168 -18 131 -17 104 64Q138 23 125 48T152 43Q164 30 157 35C128 64 163 66 174 38Q166 64 180 43Q188 31 182 38Q182 46 198 38Q207 32 210 42"/>
+        <path d="M39 44Q72 37 120 33M54 12Q33 1 24 24T54 12M162 68Q209 50 215 26"/>`}
+        <path class="gilt" d="M22 44C-9 40 30 25 68 41Q82 47 88 34M78 14C54 -7 33 33 55 27M89 34C122 28 148 34 162 19M31 87C80 52 184 96 205 54C190 83 93 55 85 81C80 100 133 74 146 66" stroke-width="1.1"/>
         <path fill="currentColor" color="#fff4b0" stroke="none" d="M105 32Q149 32 166 15Q153 33 105 32M31 87Q60 64 132 73Q62 69 31 87M171 6Q172 17 181 18Q172 19 171 30Q170 19 161 18Q170 17 171 6M22 48L24 54L22 60L20 54ZM66 77L69 81L66 85L63 81Z"/>
       </g>
     </g>
