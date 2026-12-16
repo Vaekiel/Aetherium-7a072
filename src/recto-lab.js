@@ -198,12 +198,7 @@ function decorateArt(front,art,card,finish){
     shadow.innerHTML+=inkMargins();
     shadow.append(element('div','gold'));
   }else if(finish==='aetheric'){
-    image.style.setProperty('filter','hue-rotate(-38deg) contrast(1.15) brightness(.88)','important');
-    shadow.innerHTML+=astra?cristal():`<svg viewBox="0 0 400 486" fill="none" stroke="#a8faff">
-      <style>@media(prefers-reduced-motion:no-preference){g{transform-origin:200px 243px;animation:orbit 32s linear infinite}}@keyframes orbit{to{transform:rotate(360deg)}}</style>
-      <g><circle cx="200" cy="243" r="177" stroke-dasharray="3 9"/>
-      ${Array.from({length:12},(_,i)=>'<path transform="rotate('+i*30+' 200 243)" d="M200 37l9 28-9 22-9-22Z M200 37V87" fill="#70ddff55"/>').join('')}</g></svg>`;
-    layer.style.filter='drop-shadow(0 0 3px #4cdfff)';
+    mountRegalia(front,layer,shadow,image,astra);
   }else if(finish==='chromatic'){
     image.style.setProperty('filter','hue-rotate(-103deg) saturate(1.12)','important');
     mountOilFilm(front,layer,shadow);
@@ -222,7 +217,7 @@ function decorateArt(front,art,card,finish){
   art.append(layer);
   if(finish==='chromatic')return;
   const reset=()=>{
-    if(finish==='holographic'&&!front.hasAttribute('data-tilt-control')){
+    if((finish==='holographic'||finish==='aetheric')&&!front.hasAttribute('data-tilt-control')){
       for(const k of ['x','y','rx','ry'])front.style.removeProperty('--holo-'+k);
     }
     for(const k of ['--fx','--fy','--dx','--dy'])layer.style.removeProperty(k);
@@ -230,7 +225,7 @@ function decorateArt(front,art,card,finish){
   front.addEventListener('pointermove',event=>{
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     // In the inspector the existing controller handles tilt and sensors.
-    if(finish==='holographic'){
+    if(finish==='holographic'||finish==='aetheric'){
       if(front.hasAttribute('data-tilt-control'))return;
       const r=front.getBoundingClientRect();
       const x=(event.clientX-r.left)/r.width,y=(event.clientY-r.top)/r.height;
@@ -391,4 +386,134 @@ function mountOilFilm(front,layer,shadow){
   front.addEventListener('pointerdown',move,{passive:true});
   front.addEventListener('pointerleave',reset);
   front.addEventListener('pointercancel',reset);
+}
+
+// Æthérique — independent metalwork and stone facets, scoped to this card.
+function mountRegalia(front,layer,shadow,image,astra){
+  const mount=element('div','ae-regalia');
+  mount.setAttribute('aria-hidden','true');
+  mount.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:5';
+  front.append(mount);
+  const jewel=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke-width="1">
+    <path d="M0 -26L16 -4 0 26 -16 -4Z" fill="#130d2d" stroke="url(#metal)" stroke-width="2"/>
+    <path d="M0 -21L12 -4 0 20 -12 -4Z" fill="url(#stone)" stroke="#ffeda4"/>
+    <path d="M-12 -4L0 -21 0 -7Z" fill="#fff"/><path d="M0 -7L12 -4 0 20Z" fill="#5a11d6"/>
+    <path d="M-12 -4L0 -7 0 20Z" fill="#13cdec"/><path d="M-7 0L0 -10 7 0 0 12Z" fill="url(#stone)"/>
+    <path d="M-8 -18L-6 -9 3 -8 -6 -6 -8 3 -9 -6 -18 -8 -9 -9Z" fill="white"/>
+  </g>`;
+  const half=`<g stroke="url(#metal)" stroke-width="1.25" fill="none">
+    <path fill="#090820" d="M0 0H147Q57 11 33 51Q12 82 0 172Z M0 302Q13 425 79 447L200 456V470H31L0 449Z"/>
+    <path fill="url(#bevel)" d="M2 3H114L58 17 20 57 4 131 15 37Z M4 346Q28 448 140 455L44 462 5 432Z"/>
+    ${[0,1,2,3,4].map(i=>`<path transform="translate(${i*4} ${i*4})" d="M7 111Q6 28 110 6Q43 30 7 111Z" fill="url(#bevel)" stroke-width=".95"/>`).join('')}
+    <path d="M12 254Q13 45 147 17Q76 21 66 64C62 83 92 62 77 54Q26 48 13 191 M11 255Q7 465 200 458 M9 308Q28 440 115 442C146 443 148 418 132 420C108 423 149 460 200 443"/>
+    <path fill="url(#bevel)" d="M2 183L23 244 6 308 13 243Z M3 595L47 589 19 577 5 539Z M5 427L62 457 170 461 91 468 31 463Z"/>
+    <path d="M5 513L26 531 6 554 M10 583L34 588 57 580 109 589 200 589 M13 534H170L200 539 " />
+    <path fill="#120b28" d="M105 457Q175 460 200 425V467Z"/>
+    ${[0,1,2].map(i=>`<path transform="translate(0 ${i*5})" fill="url(#bevel)" d="M200 435Q171 457 126 435Q158 462 200 449Z"/>`).join('')}
+    <path d="M12 152V338 M42 47Q80 13 166 10 M22 371Q45 418 81 431" stroke="#fff7d4" stroke-dasharray="1 5" stroke-width="2.8"/>
+    ${jewel(32,34,.86)}${jewel(13,244,.66)}${jewel(26,436,.7)}${jewel(14,532,.48)}
+  </g>`;
+  mount.attachShadow({mode:'closed'}).innerHTML=`<style>
+    svg{width:100%;height:100%;display:block}
+    .metal{filter:drop-shadow(0 1px 2px #030118)}
+    .gloss{background:linear-gradient(112deg,transparent 36%,#fffffaaa 47%,#ffe8a5 49%,transparent 55%);
+      background-size:240% 160%;background-position:var(--holo-x,50%) var(--holo-y,50%);
+      position:absolute;inset:0;mix-blend-mode:color-dodge;transition:background-position .15s;
+      opacity:.65;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,4% 2%,4% 98%,96% 98%,96% 2%,4% 2%)}
+    @media(prefers-reduced-motion:no-preference){
+      .heart{animation:breath 3s ease-in-out infinite alternate}
+      @keyframes breath{to{filter:drop-shadow(0 0 5px #63ffff)}}
+    }
+    </style>
+    <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="metal" x2=".95" y2=".38">
+        <stop stop-color="#aa622e"/><stop offset=".14" stop-color="#fffad0"/><stop offset=".27" stop-color="#c07936"/>
+        <stop offset=".43" stop-color="#fff7b4"/><stop offset=".58" stop-color="#e4a449"/><stop offset=".7" stop-color="#fff"/>
+        <stop offset=".88" stop-color="#ad6736"/><stop offset="1" stop-color="#fff8b6"/>
+      </linearGradient>
+      <linearGradient id="bevel" x2=".85" y2=".6">
+        <stop stop-color="#130e35"/><stop offset=".28" stop-color="#664898"/><stop offset=".42" stop-color="#160e39"/>
+        <stop offset=".55" stop-color="#ffd993"/><stop offset=".64" stop-color="#9f5516"/><stop offset=".72" stop-color="#fff4b8"/>
+        <stop offset=".8" stop-color="#28154a"/><stop offset="1" stop-color="#06041a"/>
+      </linearGradient>
+      <linearGradient id="stone" x2=".55" y2="1"><stop stop-color="white"/><stop offset=".31" stop-color="#57ffff"/>
+      <stop offset=".54" stop-color="#3866fb"/><stop offset=".73" stop-color="#560f99"/><stop offset="1" stop-color="#ff88ff"/></linearGradient>
+    </defs>
+    <g class="metal">
+      <rect x="4" y="4" width="392" height="592" rx="14" stroke="url(#bevel)" stroke-width="8" fill="none"/>
+      <rect x="8" y="8" width="384" height="584" rx="11" stroke="url(#metal)" stroke-width="2" fill="none"/>
+      ${half}<g transform="translate(400 0) scale(-1 1)">${half}</g>
+      <g stroke="url(#metal)" fill="none">
+        <path d="M56 34Q200 -15 344 34M44 46Q200 -10 356 46" opacity=".8"/>
+        <path d="M64 37Q200 -8 336 37" stroke-dasharray="1 5" stroke-width="4"/>
+        <path d="M95 443Q200 470 305 443" stroke-dasharray="1 5" stroke-width="3"/>
+        <path d="M111 12Q151 42 200 11Q249 42 289 12Q245 51 200 20Q155 51 111 12Z" fill="url(#bevel)"/>
+      </g>
+      ${jewel(200,20,.61)}
+      <g class="heart">${jewel(200,448,1.08)}</g>${jewel(200,589,.4)}
+    </g></svg><div class="gloss"></div>`;
+  layer.style.mixBlendMode='screen';
+  shadow.innerHTML+=`<style>
+    .mist{position:absolute;inset:-8%;background:conic-gradient(from 25deg at 52% 56%,transparent,#7afcff42,transparent 22%,#ffb54544,transparent 41%,#835cff77,transparent 70%,#22ebed42,transparent);
+      mask:radial-gradient(ellipse,transparent 41%,black 74%)}
+    .dust{position:absolute;inset:0;translate:calc((var(--holo-x,50%) - 50%)*.14) calc((var(--holo-y,50%) - 50%)*.14);transition:translate .2s}
+    .dust i{position:absolute;aspect-ratio:1;background:#fffbd2;clip-path:polygon(50% 0,58% 41%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 41%)}
+    @media(prefers-reduced-motion:no-preference){
+      .dust i{animation:rise 5s ease-in-out infinite alternate}
+      @keyframes rise{to{transform:translateY(-7cqw) scale(.38);opacity:.2}}
+      .mist{animation:turn 18s linear infinite}
+      @keyframes turn{to{rotate:1turn}}
+    }
+    </style><div class="mist"></div><div class="dust">${Array.from({length:42},(_,i)=>`<i style="left:${(i*37)%95}%;top:${(i*i*11.7)%100}%;width:${i%5+.6}cqw;animation-delay:-${i*.71}s"></i>`).join('')}</div>`;
+  if(astra)shadow.innerHTML+=cristal();
+  illuminateRelief(front,shadow,image);
+}
+
+// Derive a shallow relief from the actual artwork, once per decoded source.
+function illuminateRelief(front,shadow,image){
+  const film=document.createElement('canvas'),w=film.width=300,h=film.height=365;
+  film.style.cssText='mask-image:radial-gradient(ellipse 21% 19% at 51% 24%,#0001 20%,black);position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+  const ctx=film.getContext('2d',{willReadFrequently:true});
+  if(!ctx)return;
+  shadow.prepend(film);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let normals=null,raf=0;
+  const output=ctx.createImageData(w,h);
+  function paint(){
+    raf=0;
+    if(!normals)return;
+    const axis=k=>reduced.matches?0:(parseFloat(front.style.getPropertyValue('--holo-'+k))-50)/50;
+    const x=front.style.getPropertyValue('--holo-x')?axis('x'):0;
+    const y=front.style.getPropertyValue('--holo-y')?axis('y'):0;
+    const pixels=output.data;
+    for(let i=w;i<w*(h-1);i++){
+      const a=normals[i+1]-normals[i-1],b=normals[i+w]-normals[i-w];
+      const edge=Math.min(1,(a*a+b*b)*9);
+      const u=i%w/w-.5,v=i/(w*h)-.5;
+      const d=u+v*.45-x*.58-y*.26+a*.36+b*.24;
+      const luster=edge*(.16+.84/(1+100*d*d));
+      const gold=.5+.5*Math.sin(9*d+4*a+2*y);
+      pixels[4*i]=73+182*gold;
+      pixels[4*i+1]=232;
+      pixels[4*i+2]=255-149*gold;
+      pixels[4*i+3]=222*luster;
+    }
+    ctx.putImageData(output,0,0);
+  }
+  function prepare(){
+    if(!image.naturalWidth)return;
+    const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight);
+    const iw=image.naturalWidth*scale,ih=image.naturalHeight*scale;
+    ctx.drawImage(image,(w-iw)/2,(h-ih)*(iw/ih < .75 ? .25 : .5),iw,ih);
+    let data;
+    try{data=ctx.getImageData(0,0,w,h).data}
+    catch{film.remove();return}
+    normals=new Float32Array(w*h);
+    for(let i=0;i<normals.length;i++)normals[i]=(data[i*4]+2*data[i*4+1]+data[i*4+2])/1020;
+    paint();
+  }
+  image.addEventListener('load',prepare);
+  if(image.complete)prepare();
+  new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(paint)}).observe(front,{attributes:true,attributeFilter:['style']});
 }
