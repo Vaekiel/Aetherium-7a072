@@ -182,14 +182,17 @@ function decorateArt(front,art,card,finish){
       <g><circle cx="200" cy="243" r="177" stroke-dasharray="3 9"/>
       ${Array.from({length:12},(_,i)=>'<path transform="rotate('+i*30+' 200 243)" d="M200 37l9 28-9 22-9-22Z M200 37V87" fill="#70ddff55"/>').join('')}</g></svg>`;
     layer.style.filter='drop-shadow(0 0 3px #4cdfff)';
+  }else if(finish==='chromatic'){
+    image.style.setProperty('filter','hue-rotate(-103deg) saturate(1.12)','important');
+    mountOilFilm(front,layer,shadow);
   }else{
-    if(finish==='chromatic')image.style.setProperty('filter','hue-rotate(-103deg) saturate(1.12)','important');
     layer.style.mixBlendMode='screen';
-    if(astra&&finish==='holographic')layer.style.maskImage='radial-gradient(ellipse 16% 17% at 51% 24%,transparent 40%,black)';
-    layer.style.opacity=finish==='holographic'?'.44':'.42';
-    shadow.append(element('div',finish==='holographic'?'light prism':'light'));
+    if(astra)layer.style.maskImage='radial-gradient(ellipse 16% 17% at 51% 24%,transparent 40%,black)';
+    layer.style.opacity='.44';
+    shadow.append(element('div','light prism'));
   }
   art.append(layer);
+  if(finish==='chromatic')return;
   const reset=()=>['--fx','--fy','--dx','--dy'].forEach(k=>layer.style.removeProperty(k));
   front.addEventListener('pointermove',event=>{
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -281,4 +284,69 @@ function inkMargins() {
   return `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 400 486" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <g stroke="currentColor" color="#c28c42" stroke-width=".92">${margin}</g>
   </svg>`;
+}
+
+// Optical thickness and local surface slopes, shared by every Chromatique.
+let oilMap;
+function buildOilMap(w,h){
+  const thickness=new Float32Array(w*h),sx=new Float32Array(w*h),sy=new Float32Array(w*h);
+  const {sin,cos}=Math;
+  for(let i=0;i<w*h;i++){
+    const x=(i%w)/w*6,y=Math.floor(i/w)/h*7.3;
+    const u=x+.67*sin(1.6*y+.6*cos(x))+.23*cos(3*y+x);
+    const v=y+.7*cos(1.4*x+.5*sin(y))+.18*sin(3*x-y);
+    thickness[i]=2.4*sin(u+v*.8)+1.85*cos(v*1.6-u*.55)+.65*sin(3*u+v)+.15*cos(6*v+u);
+    sx[i]=.8*sin(u)+.45*cos(v*1.8);
+    sy[i]=.9*cos(v)+.42*sin(u*1.7);
+  }
+  return {thickness,sx,sy};
+}
+function mountOilFilm(front,layer,shadow){
+  const canvas=document.createElement('canvas'),w=canvas.width=220,h=canvas.height=268;
+  canvas.style.cssText='width:100%;height:100%;display:block';
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  shadow.append(canvas);
+  layer.style.mixBlendMode='screen';
+  layer.style.maskImage='radial-gradient(ellipse 29% 24% at 50% 24%,#0004,black)';
+  const {thickness,sx,sy}=oilMap??=buildOilMap(w,h);
+  const frame=ctx.createImageData(w,h),pixels=frame.data;
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let raf=0,tx=0,ty=0;
+  function paint(){
+    raf=0;
+    for(let i=0,j=0;i<w*h;i++,j+=4){
+      const a=sx[i],b=sy[i];
+      const phase=1.65*thickness[i]+tx*(2.6+a*1.45)+ty*(2.2+b*1.7);
+      const glint=Math.max(0,1-.6*((a-tx)**2+(b-ty)**2));
+      const crest=.5+.5*Math.cos(phase);
+      pixels[j]=255*(.5+.5*Math.cos(phase+.8))**2;
+      pixels[j+1]=255*(.5+.5*Math.cos(phase-1.3))**2;
+      pixels[j+2]=255*(.5+.5*Math.cos(phase-3.4))**2;
+      pixels[j+3]=14+glint*114+crest**10*82;
+    }
+    ctx.putImageData(frame,0,0);
+  }
+  function tilt(x,y){
+    tx=motion.matches?0:x;ty=motion.matches?0:y;
+    if(!raf)raf=requestAnimationFrame(paint);
+  }
+  paint();
+  // The Codex controller also supplies calibrated device orientation.
+  const sync=()=>{
+    const x=parseFloat(front.style.getPropertyValue('--holo-x'));
+    const y=parseFloat(front.style.getPropertyValue('--holo-y'));
+    if(Number.isFinite(x+y))tilt(x/50-1,y/50-1);
+  };
+  new MutationObserver(sync).observe(front,{attributes:true,attributeFilter:['style']});
+  const move=e=>{
+    if(front.style.getPropertyValue('--holo-x'))return;
+    const r=front.getBoundingClientRect();
+    if(r.width&&r.height)tilt(2*(e.clientX-r.left)/r.width-1,2*(e.clientY-r.top)/r.height-1);
+  };
+  const reset=()=>{if(!front.style.getPropertyValue('--holo-x'))tilt(0,0)};
+  front.addEventListener('pointermove',move,{passive:true});
+  front.addEventListener('pointerdown',move,{passive:true});
+  front.addEventListener('pointerleave',reset);
+  front.addEventListener('pointercancel',reset);
 }
