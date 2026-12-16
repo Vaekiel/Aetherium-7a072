@@ -1952,7 +1952,7 @@ function inspect(c,shiny=false,scroll=true,chromaticPreview=false,finishOverride
   addCodexNavigation(copy,c);
   panel.append(artwork,copy);
   const front=attachRectoLabInspector({panel,card:c,finish:activeFinish,artwork});
-  enableHolographicInspection(activeFinish==='holographic'?front:null);
+  enableHolographicInspection(['holographic','chromatic'].includes(activeFinish)?front:null);
   markCodexSelected(c.id);
   if(scroll){
     if(mobileView.matches)openSheet('inspector');
