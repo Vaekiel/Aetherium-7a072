@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aetherium · Atelier des finitions</title>
+<link rel="stylesheet" href="./src/recto-lab.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#110d21;color:#ffe8b5;text-align:center}
+select{background:#28203c;color:inherit;padding:12px;border:1px solid #987952;max-width:90%;margin:12px}
+main{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:12px}
+h2{font:18px Georgia}
+@media(max-width:1050px){main{grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}}
+</style>
+<h1>Atelier des finitions</h1>
+<label>Carte <select></select></label>
+<main id="page-collection"></main>
+<script type="module">
+import {CARDS} from './src/collection-data.js'
+import {applyCardIllustration} from './src/card-art.js'
+import {createCardFront} from './src/recto-lab.js'
+import {enableHolographicInspection} from './src/finish-interaction.js'
+
+const select=document.querySelector('select')
+const main=document.querySelector('main')
+for(const card of CARDS)select.add(new Option(card.series+' · '+card.name,card.id))
+select.value='22'
+function render(){
+  const card=CARDS[select.selectedIndex] || CARDS[0]
+  enableHolographicInspection(null)
+  main.replaceChildren()
+  for(const [finish,label] of Object.entries({
+    normal:'Normale',calligraphic:'Calligraphique',chromatic:'Chromatique',
+    holographic:'Holographique',aetheric:'Æthérique'
+  })){
+    const artwork=document.createElement('div')
+    const image=new Image()
+    applyCardIllustration(image,card,{size:'full',shiny:finish==='chromatic'})
+    artwork.append(image)
+    const front=createCardFront({card,finish,artwork})
+    const block=document.createElement('section')
+    const title=document.createElement('h2')
+    title.textContent=label
+    block.append(title,front)
+    main.append(block)
+    if(finish==='holographic')enableHolographicInspection(front)
+  }
+}
+select.onchange=render
+render()
+</script>
+</html>
