@@ -189,3 +189,24 @@
   background:linear-gradient(115deg,#89faff,#fcf,#fff,#84efff,#cf88ff,#fff9a6,#fbaaff,#88eeff);
   background-size:240% 150%;background-position:var(--holo-x,50%) var(--holo-y,50%);
 }
+
+/* Æthérique */
+:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-aetheric{
+  --ae-metal:#f7d58b;--ae-light:#fff9d8;
+  box-shadow:0 0 0 1px #edc37c,0 0 14px #76eaff77,0 0 36px #a976ff77,0 14px 28px #050313;
+  touch-action:pan-y;
+}
+:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-aetheric::after,:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-aetheric .recto-lab-footer::after{content:none}
+:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-aetheric .recto-lab-footer{
+  background:radial-gradient(ellipse at 50% 0%,#422465,transparent 58%),linear-gradient(115deg,#020619,#151031,#030a1c);
+}
+:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-aetheric .recto-lab-name{
+  background:linear-gradient(#fffde0 20%,#ffc568 55%,#fff5cd 83%);
+  background-clip:text;color:transparent;text-shadow:none;
+}
+:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-aetheric .recto-lab-illustration{filter:hue-rotate(-9deg) saturate(1.05) contrast(1.09) brightness(.87)}
+:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-aetheric .holo-sensor{top:5%;bottom:auto;left:auto;right:9%;transform:none;z-index:6}
+@media(prefers-reduced-motion:no-preference){
+  :is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-aetheric{transform:perspective(900px) rotateX(var(--holo-rx,0deg)) rotateY(var(--holo-ry,0deg));transition:transform .14s ease-out}
+  :is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-aetheric .recto-lab-art{transform:scale(1.055) translate(calc((50% - var(--holo-x,50%))*.045),calc((50% - var(--holo-y,50%))*.045));transition:transform .2s ease-out}
+}
