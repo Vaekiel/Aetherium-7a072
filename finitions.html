@@ -14,20 +14,61 @@ h2{font:18px Georgia}
 </style>
 <h1>Atelier des finitions</h1>
 <label>Carte <select></select></label>
+<button id="play" type="button" aria-pressed="false">Inclinaison automatique</button>
+<style>
+#play{padding:12px;background:#28203c;color:#ffe8b5;border:1px solid #987952;cursor:pointer}
+#play[aria-pressed=true]{background:#ffe8b5;color:#201738}
+main{padding:0 2vw 24px;gap:2vw}
+section{min-width:0;padding-bottom:24px}
+@media(max-width:700px){#play{position:sticky;top:6px;z-index:10}section:nth-child(4){order:-2}section:nth-child(3){order:-1}}
+</style>
 <main id="page-collection"></main>
 <script type="module">
 import {CARDS} from './src/collection-data.js'
 import {applyCardIllustration} from './src/card-art.js'
 import {createCardFront} from './src/recto-lab.js'
-import {enableHolographicInspection} from './src/finish-interaction.js'
+import {mountInspection} from './src/finish-interaction.js'
 
 const select=document.querySelector('select')
 const main=document.querySelector('main')
 for(const card of CARDS)select.add(new Option(card.series+' · '+card.name,card.id))
 select.value='22'
+const play=document.querySelector('#play')
+const controllers=[]
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+let frame=0
+function stop(){
+  if(!frame)return
+  cancelAnimationFrame(frame)
+  frame=0
+  play.setAttribute('aria-pressed','false')
+  for(const {front} of controllers){
+    for(const k of ['x','y','rx','ry','angle'])front.style.removeProperty('--holo-'+k)
+  }
+}
+function sweep(now){
+  const x=Math.sin(now*.00145),y=.7*Math.cos(now*.00185)
+  for(const {front} of controllers){
+    front.style.setProperty('--holo-x',50+43*x+'%')
+    front.style.setProperty('--holo-y',50+46*y+'%')
+    front.style.setProperty('--holo-rx',-10*y+'deg')
+    front.style.setProperty('--holo-ry',13*x+'deg')
+  }
+  frame=requestAnimationFrame(sweep)
+}
+play.onclick=()=>{
+  if(frame)return stop()
+  for(const {front} of controllers)front.querySelector('.holo-sensor[aria-pressed=true]')?.click()
+  play.setAttribute('aria-pressed','true')
+  sweep(performance.now())
+}
+function syncMotion(){stop();play.disabled=motion.matches}
+motion.addEventListener('change',syncMotion)
+syncMotion()
 function render(){
   const card=CARDS[select.selectedIndex] || CARDS[0]
-  enableHolographicInspection(null)
+  stop()
+  for(const {dispose} of controllers.splice(0))dispose()
   main.replaceChildren()
   for(const [finish,label] of Object.entries({
     normal:'Normale',calligraphic:'Calligraphique',chromatic:'Chromatique',
@@ -43,7 +84,11 @@ function render(){
     title.textContent=label
     block.append(title,front)
     main.append(block)
-    if(finish==='holographic')enableHolographicInspection(front)
+    if(finish==='holographic'||finish==='chromatic'){
+      front.addEventListener('pointermove',stop)
+      front.addEventListener('pointerdown',stop)
+      controllers.push({front,dispose:mountInspection(front)})
+    }
   }
 }
 select.onchange=render
