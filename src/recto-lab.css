@@ -156,7 +156,7 @@
 :is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-chromatic .recto-lab-art{isolation:isolate;border-color:#d6fff5;padding:3px}
 :is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-chromatic .recto-lab-art::before{content:"";position:absolute;inset:-70%;background:conic-gradient(#f9e8bc,#7cf4f1,#9182f3,#f5b4e3,#81d2f2,#ffe5a8,#aa8ff7,#92ffee,#f9e8bc);animation:chromatic-rim-orbit 5.5s linear infinite;pointer-events:none}
 :is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-chromatic .recto-lab-illustration{position:relative;z-index:1;background:#0d1027}
-:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-chromatic .recto-lab-art::after{content:"";position:absolute;inset:3px;z-index:2;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(124deg,transparent 8%,#9deff015 33%,#c9b9f268 48%,#ffe5db40 54%,#8de5f030 62%,transparent 83%);background-size:190% 100%;animation:chromatic-foil-drift 8s ease-in-out infinite alternate}
+:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-chromatic .recto-lab-art::after{content:none}
 :is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-holographic{transform:rotateX(var(--holo-rx,0deg)) rotateY(var(--holo-ry,0deg));transition:transform 100ms ease-out;touch-action:pan-y}
 :is(#page-collection,#page-boosters) .recto-lab-card .holo-sensor{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);z-index:5;padding:4px 8px;white-space:nowrap;font-size:10px;background:#172c40e8;color:#defdfb;border:1px solid #a4f6e6;border-radius:4px}
 #page-boosters .pull-front .recto-lab-card{width:100%;height:100%;max-width:none;flex:none}
@@ -176,3 +176,5 @@
 #page-collection .recto-full-art-link{display:inline-block;margin:4px 0 8px;color:#d9c2ee;text-decoration:underline;text-underline-offset:3px;font:12px/1.5 system-ui,sans-serif}
 
 #page-collection .recto-full-art-link[hidden]{display:none!important}
+
+:is(#page-collection,#page-boosters) .recto-lab-card.recto-lab-chromatic .holo-sensor{top:3%;bottom:auto;left:auto;right:4%;transform:none}
