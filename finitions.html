@@ -20,7 +20,7 @@ h2{font:18px Georgia}
 #play[aria-pressed=true]{background:#ffe8b5;color:#201738}
 main{padding:0 2vw 24px;gap:2vw}
 section{min-width:0;padding-bottom:24px}
-@media(max-width:700px){#play{position:sticky;top:6px;z-index:10}section:nth-child(4){order:-2}section:nth-child(3){order:-1}}
+@media(max-width:700px){#play{position:sticky;top:6px;z-index:10}section:nth-child(5){order:-3}section:nth-child(4){order:-2}section:nth-child(3){order:-1}}
 </style>
 <main id="page-collection"></main>
 <script type="module">
@@ -84,7 +84,7 @@ function render(){
     title.textContent=label
     block.append(title,front)
     main.append(block)
-    if(finish==='holographic'||finish==='chromatic'){
+    if(['holographic','chromatic','aetheric'].includes(finish)){
       front.addEventListener('pointermove',stop)
       front.addEventListener('pointerdown',stop)
       controllers.push({front,dispose:mountInspection(front)})
