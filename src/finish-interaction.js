@@ -6,7 +6,12 @@ let disposePrevious=()=>{};
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 export function enableHolographicInspection(shell){
   disposePrevious();
-  if(!shell)return;
+  disposePrevious=shell?mountInspection(shell):()=>{};
+}
+
+// The comparison gallery can mount multiple cards without replacing the Codex controller.
+export function mountInspection(shell){
+  shell.dataset.tiltControl='';
   const controller=new AbortController(),signal=controller.signal;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let x=.5,y=.5,usingSensor=false,zero=null,raf=0,pendingPermission=false;
@@ -19,8 +24,8 @@ export function enableHolographicInspection(shell){
     shell.style.setProperty('--holo-x',(x*100).toFixed(2)+'%');
     shell.style.setProperty('--holo-y',(y*100).toFixed(2)+'%');
     shell.style.setProperty('--holo-angle',Math.round(110+dx*75+dy*24)+'deg');
-    shell.style.setProperty('--holo-rx',reduced?'0deg':(-dy*8).toFixed(2)+'deg');
-    shell.style.setProperty('--holo-ry',reduced?'0deg':(dx*10).toFixed(2)+'deg');
+    shell.style.setProperty('--holo-rx',reduced?'0deg':(-dy*10).toFixed(2)+'deg');
+    shell.style.setProperty('--holo-ry',reduced?'0deg':(dx*14).toFixed(2)+'deg');
   };
   const schedule=()=>{if(!raf&&!signal.aborted&&visible())raf=requestAnimationFrame(update)};
   const position=(clientX,clientY)=>{
@@ -81,11 +86,11 @@ export function enableHolographicInspection(shell){
     },{signal});
   }
   update();
-  disposePrevious=()=>{
+  return ()=>{
     controller.abort();
     stopSensor();
     sensor?.remove();
     if(raf)cancelAnimationFrame(raf);
-    disposePrevious=()=>{};
+    delete shell.dataset.tiltControl;
   };
 }
