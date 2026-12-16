@@ -85,46 +85,54 @@
   background:radial-gradient(ellipse at var(--holo-x,50%) var(--holo-y,45%),#fff9e355,transparent 48%),linear-gradient(var(--holo-angle,125deg),transparent 13%,#8de6ff19 29%,#dbabf881 43%,#fff4cf88 50%,#91efe779 57%,transparent 81%);
   mix-blend-mode:screen;
 }
+/* Cartouche Astra — la rareté reste indépendante du métal de finition. */
+.recto-lab-card{--ae-metal:#e4a857;--ae-light:#fff4ba}
+.recto-lab-card.recto-lab-calligraphic{--ae-metal:#ffcb63;--ae-light:#fffbd0}
+.recto-lab-card.recto-lab-chromatic{--ae-metal:#44ffda;--ae-light:#feffdd}
+.recto-lab-card.recto-lab-holographic{--ae-metal:#ff9ceb;--ae-light:#e4faff}
+.recto-lab-card.recto-lab-aetheric{--ae-metal:#72eeff;--ae-light:#fff}
 :is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-footer{
-  position:absolute;left:8.8%;width:82.4%;bottom:11.8%;height:16.9%;
-  z-index:2;display:grid;grid-template-rows:auto minmax(0,1fr);
-  align-items:stretch;gap:5px;padding:7px 10px 9px;
-  background:linear-gradient(180deg,#1c1432f5,#130d25fa);
-  border:2px solid #e2bc84;border-radius:12px;
-  box-shadow:inset 0 0 0 1px #5c337e,0 5px 16px #09051073;
+  position:absolute;left:6%;width:88%;bottom:9.6%;height:18.8%;
+  box-sizing:border-box;z-index:2;display:grid;grid-template-rows:34% 66%;
+  padding:.55cqw 2cqw 1cqw;
+  --foil:linear-gradient(112deg,var(--ae-metal),var(--ae-light) 19%,#674569 34%,var(--ae-light) 50%,var(--ae-metal) 73%,var(--ae-light));
+  border:.48cqw solid transparent;
+  background:linear-gradient(#292044,#100d23 48%,#060611) padding-box,var(--foil) border-box;
+  clip-path:polygon(0 0,100% 0,100% 84%,95% 100%,5% 100%,0 84%);
+  box-shadow:inset 0 0 0 .65cqw #100d23,inset 0 0 0 .82cqw var(--ae-metal);
+}
+:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-footer::after{
+  content:"✦";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  color:var(--ae-light);background:#080719;padding:0 1.4cqw;font:3cqw/1 Georgia,serif;
 }
 :is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-rarity{
-  display:flex;justify-content:center;align-items:center;gap:7px;
-  white-space:nowrap;color:#f4e7d4;
-  font:700 clamp(8px,2.6cqw,11px)/1.1 system-ui,sans-serif;
-  letter-spacing:.08em;text-transform:uppercase;
+  display:flex;justify-content:center;align-items:center;gap:1.75cqw;
+  white-space:nowrap;color:var(--ae-metal);
+  font:600 2.6cqw/1 system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;
 }
-:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-rarity-label{
-  color:var(--recto-rarity,#e9cba3);
-}
-:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-divider{color:#dfb079}
+:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-rarity-label{color:var(--recto-rarity,#e9cba3)}
+:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-divider{color:var(--ae-light)}
 :is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-stats{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:3px;align-items:center;min-height:0;
-  padding-top:4px;border-top:1px solid #e5bf8a50;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;
+  background:var(--foil) top center/98% .22cqw no-repeat;
 }
 :is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-stat{
-  display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;
+  position:relative;display:flex;align-items:center;justify-content:center;gap:1.1cqw;
+}
+:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-stat+.recto-lab-stat::before{
+  content:"";position:absolute;left:0;width:.27cqw;height:10cqw;
+  background:linear-gradient(transparent,var(--ae-metal) 22%,var(--ae-light),var(--ae-metal) 78%,transparent);
 }
 :is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-stat-icon{
-  flex:none;width:clamp(19px,7cqw,29px)!important;
-  height:clamp(19px,7cqw,29px)!important;
-  object-fit:contain!important;image-rendering:pixelated;
+  flex:none;width:9cqw!important;height:9cqw!important;object-fit:contain!important;
 }
-:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-stat-copy{
-  display:flex;flex-direction:column;align-items:flex-start;gap:1px;
-}
+:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-stat-copy{display:grid;justify-items:center;gap:.45cqw}
 :is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-stat-copy small{
-  color:#dac8e1;font:700 clamp(7px,2.15cqw,9px)/1 system-ui,sans-serif;
-  text-transform:uppercase;
+  color:var(--ae-metal);font:500 2.25cqw/1 system-ui,sans-serif;
+  letter-spacing:.12em;text-transform:uppercase;
 }
 :is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-stat-copy strong{
-  color:#fff0d8;font:700 clamp(14px,5cqw,23px)/1.1 Georgia,serif;
+  color:#fff4d8;font:400 6.2cqw/1 Georgia,serif;font-variant-numeric:tabular-nums;
 }
 /* Wide view only when the inspector itself has room; the desktop Codex
    sidebar can remain narrow even on a large monitor. */
@@ -160,11 +168,6 @@
 :is(#page-collection,#page-boosters) .recto-lab-card .holo-sensor{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);z-index:5;padding:4px 8px;white-space:nowrap;font-size:10px;background:#172c40e8;color:#defdfb;border:1px solid #a4f6e6;border-radius:4px}
 #page-boosters .pull-front .recto-lab-card{width:100%;height:100%;max-width:none;flex:none}
 :is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-title-plaque{padding-inline:3cqw}
-:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-footer{padding:1.6cqw 2cqw;gap:1cqw}
-:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-rarity{gap:1cqw;letter-spacing:.03em;font-size:clamp(6px,2.6cqw,11px)}
-:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-stat-icon{width:clamp(12px,7cqw,29px)!important;height:clamp(12px,7cqw,29px)!important}
-:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-stat-copy small{font-size:clamp(5px,2.15cqw,9px)}
-:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-stat-copy strong{font-size:clamp(9px,5cqw,23px)}
 @media(prefers-reduced-motion:reduce){:is(#page-collection,#page-boosters) .recto-lab-card::before,:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-art::before,:is(#page-collection,#page-boosters) .recto-lab-card .recto-lab-art::after{animation:none!important}.recto-lab-card.recto-lab-holographic{transform:none!important;transition:none!important}}
 
 /* Calligraphic finish: mineral ink and paper texture, not a tinted illustration. */
