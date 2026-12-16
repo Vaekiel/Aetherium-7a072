@@ -130,9 +130,31 @@ function decorateArt(front,art,card,finish){
   styles.textContent=`
     svg,.light{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
     .light{background:radial-gradient(ellipse at var(--fx,50%) var(--fy,55%),#97efff69,transparent 58%)}
-    .prism{background:repeating-linear-gradient(117deg,#f65cbd,#a8afff 7%,#41ffe6 13%,#fffca4 19%,#f65cbd 26%);
-      background-size:230% 160%;background-position:var(--fx,var(--holo-x,50%)) 50%;
-      mask:repeating-conic-gradient(from 13deg at 54% 57%,black,transparent 10deg,black 17deg)}
+    .prism,.facets,.stars{
+      position:absolute;inset:-12%;pointer-events:none;
+      transition:background-position .1s linear,translate .12s ease-out;
+    }
+    .prism{
+      background:repeating-linear-gradient(124deg,#ff3180, #7136ff 4%,#00cfff 7%,#50ffc2 10%,#ffeb69 13%,#ff3180 16%);
+      background-size:245% 180%;background-position:var(--x) var(--y);
+      mask:repeating-conic-gradient(from 6deg at 53% 55%,#0001,#000 5deg,#0002 8deg,#000b 11deg,#0001 15deg);
+      opacity:.8;
+    }
+    .facets{
+      background:linear-gradient(112deg,transparent 30%,#48e2ff88 42%,white 47%,#fb6bff 50%,transparent 56%,#74fff7 61%,transparent 72%);
+      background-size:215% 155%;background-position:calc(100% - var(--x)) var(--y);
+      mask:conic-gradient(from 45deg,#0003 25%,#000d 0 50%,#0005 0 75%,#000 0) 0 0/6cqw 6cqw;
+      translate:calc((var(--x) - 50%)*.09) calc((var(--y) - 50%)*.09);
+    }
+    .stars{
+      mask:radial-gradient(ellipse at var(--x) var(--y),#fff 0%,#d0feff 17%,#fff2 45%,transparent 70%);
+      translate:calc((50% - var(--x))*.13) calc((50% - var(--y))*.13);
+    }
+    .stars i{position:absolute;background:white;
+      clip-path:polygon(50% 0,58% 40%,100% 50%,58% 59%,50% 100%,42% 59%,0 50%,42% 40%)}
+    @media(prefers-reduced-motion:reduce){
+      :host{--x:50%!important;--y:50%!important}
+    }
 
     @media(prefers-reduced-motion:no-preference){
       svg{translate:var(--dx,0%) var(--dy,0%);transition:translate .13s ease-out}
@@ -187,17 +209,37 @@ function decorateArt(front,art,card,finish){
     mountOilFilm(front,layer,shadow);
   }else{
     layer.style.mixBlendMode='screen';
-    if(astra)layer.style.maskImage='radial-gradient(ellipse 16% 17% at 51% 24%,transparent 40%,black)';
-    layer.style.opacity='.44';
-    shadow.append(element('div','light prism'));
+    layer.style.cssText+=';--x:var(--holo-x,50%);--y:var(--holo-y,50%);opacity:.84';
+    layer.style.maskImage='radial-gradient(ellipse 23% 22% at 51% 24%,#0002 18%,black)';
+    const stars=element('div','stars');
+    for(let i=1;i<=88;i++){
+      const point=element('i');
+      point.style.cssText='left:'+((i*137.51)%100)+'%;top:'+((i*i*13.91)%100)+'%;width:'+(1+i%6*.77)+'cqw;aspect-ratio:1';
+      stars.append(point);
+    }
+    shadow.append(element('div','prism'),element('div','facets'),stars);
   }
   art.append(layer);
   if(finish==='chromatic')return;
-  const reset=()=>['--fx','--fy','--dx','--dy'].forEach(k=>layer.style.removeProperty(k));
+  const reset=()=>{
+    if(finish==='holographic'&&!front.hasAttribute('data-tilt-control')){
+      for(const k of ['x','y','rx','ry'])front.style.removeProperty('--holo-'+k);
+    }
+    for(const k of ['--fx','--fy','--dx','--dy'])layer.style.removeProperty(k);
+  };
   front.addEventListener('pointermove',event=>{
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     // In the inspector the existing controller handles tilt and sensors.
-    if(finish==='holographic'&&front.closest('#page-collection'))return;
+    if(finish==='holographic'){
+      if(front.hasAttribute('data-tilt-control'))return;
+      const r=front.getBoundingClientRect();
+      const x=(event.clientX-r.left)/r.width,y=(event.clientY-r.top)/r.height;
+      front.style.setProperty('--holo-x',x*100+'%');
+      front.style.setProperty('--holo-y',y*100+'%');
+      front.style.setProperty('--holo-rx',(0.5-y)*19+'deg');
+      front.style.setProperty('--holo-ry',(x-0.5)*26+'deg');
+      return;
+    }
     const rect=art.getBoundingClientRect();
     const clamp=n=>Math.min(1,Math.max(0,n));
     const x=clamp((event.clientX-rect.left)/rect.width);
