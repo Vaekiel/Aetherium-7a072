@@ -130,32 +130,22 @@ function decorateArt(front,art,card,finish){
   styles.textContent=`
     svg,.light{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
     .light{background:radial-gradient(ellipse at var(--fx,50%) var(--fy,55%),#97efff69,transparent 58%)}
-    .prism,.facets,.stars{
-      position:absolute;inset:-12%;pointer-events:none;
-      transition:background-position .1s linear,translate .12s ease-out;
-    }
+    /* Fixed diffraction bands. Only the two flat layers translate on tilt. */
+    .prism,.glints{position:absolute;pointer-events:none}
     .prism{
-      background:repeating-linear-gradient(124deg,#ff3180, #7136ff 4%,#00cfff 7%,#50ffc2 10%,#ffeb69 13%,#ff3180 16%);
-      background-size:245% 180%;background-position:var(--x) var(--y);
-      mask:repeating-conic-gradient(from 6deg at 53% 55%,#0001,#000 5deg,#0002 8deg,#000b 11deg,#0001 15deg);
-      opacity:.8;
+      inset:-20% -55%;
+      background:linear-gradient(119deg,
+        transparent 14%,#39eaff3d 20%,#b448ff38 22%,transparent 25%,
+        transparent 33%,#4a6eff36 37%,#49ffe776 40%,#fff5b866 42%,#ff58a45c 44%,
+        #9748ff47 46%,transparent 50%,transparent 56%,#fa5ed845 59%,#638bff66 61%,
+        #4dfdfd70 62%,#fffff584 62.5%,#faff8657 63%,#ff73ab33 65%,transparent 68%,
+        transparent 76%,#8dfdff44 79%,transparent 82%);
     }
-    .facets{
-      background:linear-gradient(112deg,transparent 30%,#48e2ff88 42%,white 47%,#fb6bff 50%,transparent 56%,#74fff7 61%,transparent 72%);
-      background-size:215% 155%;background-position:calc(100% - var(--x)) var(--y);
-      mask:conic-gradient(from 45deg,#0003 25%,#000d 0 50%,#0005 0 75%,#000 0) 0 0/6cqw 6cqw;
-      translate:calc((var(--x) - 50%)*.09) calc((var(--y) - 50%)*.09);
+    .glints{inset:-9%;width:118%;height:118%}
+    @media(prefers-reduced-motion:no-preference){
+      .prism{transform:translate3d(calc((var(--holo-x,50%) - 50%)*.49),calc((var(--holo-y,50%) - 50%)*.23),0)}
+      .glints{transform:translate3d(calc((50% - var(--holo-x,50%))*.14),calc((50% - var(--holo-y,50%))*.14),0)}
     }
-    .stars{
-      mask:radial-gradient(ellipse at var(--x) var(--y),#fff 0%,#d0feff 17%,#fff2 45%,transparent 70%);
-      translate:calc((50% - var(--x))*.13) calc((50% - var(--y))*.13);
-    }
-    .stars i{position:absolute;background:white;
-      clip-path:polygon(50% 0,58% 40%,100% 50%,58% 59%,50% 100%,42% 59%,0 50%,42% 40%)}
-    @media(prefers-reduced-motion:reduce){
-      :host{--x:50%!important;--y:50%!important}
-    }
-
     @media(prefers-reduced-motion:no-preference){
       svg{translate:var(--dx,0%) var(--dy,0%);transition:translate .13s ease-out}
     }`;
@@ -204,15 +194,12 @@ function decorateArt(front,art,card,finish){
     mountOilFilm(front,layer,shadow);
   }else{
     layer.style.mixBlendMode='screen';
-    layer.style.cssText+=';--x:var(--holo-x,50%);--y:var(--holo-y,50%);opacity:.84';
-    layer.style.maskImage='radial-gradient(ellipse 23% 22% at 51% 24%,#0002 18%,black)';
-    const stars=element('div','stars');
-    for(let i=1;i<=88;i++){
-      const point=element('i');
-      point.style.cssText='left:'+((i*137.51)%100)+'%;top:'+((i*i*13.91)%100)+'%;width:'+(1+i%6*.77)+'cqw;aspect-ratio:1';
-      stars.append(point);
-    }
-    shadow.append(element('div','prism'),element('div','facets'),stars);
+    const sparks=Array.from({length:22},(_,i)=>{
+      const x=(i*167+38)%400,y=(i*103+47)%486;
+      if(y<190&&x>116&&x<285)return '';
+      return `<path transform="translate(${x} ${y}) scale(${.35+(i%5)*.16})" d="M0 -10L1 -1 8 0 1 1 0 10 -1 1 -8 0 -1 -1Z"/>`;
+    });
+    shadow.innerHTML+=`<div class="prism"></div><svg class="glints" viewBox="0 0 400 486" fill="#efffffde">${sparks.join('')}</svg>`;
   }
   art.append(layer);
   if(finish==='chromatic')return;
